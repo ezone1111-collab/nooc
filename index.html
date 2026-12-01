@@ -79,6 +79,27 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;color:
 #rbtns{position:absolute;left:15px;top:793px;width:371px;display:flex;gap:10px}
 #rbtns .btn{flex:1;height:53px;border-radius:4px;font-weight:500}
 #rbtns .btn.light{box-shadow:0 0 2px rgba(43,16,11,.25)}
+
+/* ===== 반응형 =====
+   피그마 402×874를 기준으로 화면에 맞춰 키우거나 줄이고(--k), 비율이 다른 화면에서는 남는 폭·높이까지 배경을 채움.
+   --dx·--dy = 남는 폭·높이의 절반(가운데 요소), --db = 남는 높이 전체(아래 요소), --fb = 작은 폰일수록 글자를 키우는 배율 */
+.scr{width:var(--W,402px);height:var(--H,874px)}
+.logo{left:calc(166.5px + var(--dx,0px))}
+.ttl{font-size:calc(24px*var(--fb,1));line-height:calc(36px*var(--fb,1));letter-spacing:calc(-.6px*var(--fb,1))}
+#stage1{position:absolute;left:var(--dx,0px);top:var(--dy,0px);width:402px;height:874px}
+#p-txt{left:16px;right:16px;top:calc(629px + var(--db,0px));font-size:calc(16px*var(--fb,1));line-height:calc(24px*var(--fb,1))}
+#b-shoot{left:16px;right:16px;width:auto;top:calc(790px + var(--db,0px));height:calc(47px*var(--fb,1));font-size:calc(16px*var(--fb,1))}
+#cbox{left:0;right:0;width:auto;height:auto;bottom:52px}
+#filt{left:var(--dx,0px);top:calc(655px + var(--db,0px))}
+#fring{left:calc(175px + var(--dx,0px));top:calc(655px + var(--db,0px))}
+#shutter{left:calc(166px + var(--dx,0px));top:calc(727px + var(--db,0px))}
+#hint{font-size:calc(12px*var(--fb,1))}
+#nocam{font-size:calc(13px*var(--fb,1))}
+#nocam .btn{font-size:calc(16px*var(--fb,1))}
+#rbg{width:calc(100% + 40px);height:calc(100% + 40px)}
+#rimg{left:calc(16px + var(--dx,0px));top:calc(73px + var(--dy,0px))}
+#rbtns{left:15px;right:16px;width:auto;top:calc(793px + var(--db,0px))}
+#rbtns .btn{height:calc(53px*var(--fb,1));font-size:calc(16px*var(--fb,1))}
 </style>
 </head>
 <body>
@@ -173,7 +194,11 @@ const ITEMS=[]; CART.forEach((o,ci)=>{ if(o.c==='x') SET_IDS.forEach(([c,id],k)=
   $('t1').textContent = top ? `오늘은 ${FL[top].adj} 휴식을\n${many?'많이 ':''}고르셨어요.` : '오늘 고른 휴식을\n모아봤어요.'; }   // 세트만 골랐을 때
 
 /* ---------- 화면 맞추기 ---------- */
-function fit(){ const k=Math.min(innerWidth/402, innerHeight/874); document.documentElement.style.setProperty('--k',k); }
+function fit(){ const w=innerWidth, h=innerHeight, k=Math.min(w/402, h/874), W=w/k, H=h/k, s=document.documentElement.style;
+  s.setProperty('--k',k); s.setProperty('--W',W+'px'); s.setProperty('--H',H+'px');
+  s.setProperty('--dx',(W-402)/2+'px'); s.setProperty('--dy',(H-874)/2+'px'); s.setProperty('--db',(H-874)+'px');
+  // 화면이 작을수록(줄어드는 배율 k가 작을수록) 글자를 덜 줄임: 1배 ~ 1.25배
+  s.setProperty('--fb',Math.min(1.25,Math.max(1,Math.pow(1/k,.5)))); }
 fit(); addEventListener('resize',fit);
 function go(id){ document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id)); }
 
@@ -272,13 +297,13 @@ $('skip').addEventListener('click',next);
 function intro(){ buildIntro(); stT=setTimeout(next, CFG.hold1*1000+NC*120); }
 
 /* ---------- [폰 4] 카메라 ---------- */
-const box=()=>{ const r=$('cbox').getBoundingClientRect(), k=r.width/402; return {w:402,h:763,l:r.left,t:r.top,k}; };
+const box=()=>{ const el=$('cbox'), r=el.getBoundingClientRect(), w=el.offsetWidth||402, h=el.offsetHeight||763; return {w,h,l:r.left,t:r.top,k:r.width/w}; };
 let STK=null;
 function initStickers(){
   // [폰 3]의 배치 그대로, 카메라 칸 가운데쯤에 크게
   const S=N>6?74:92, GX=S+24, GY=S+20, per=3;
   STK=ITEMS.map((o,i)=>{ const row=Math.floor(i/per), inRow=Math.min(per,N-row*per), col=i%per, rows=Math.ceil(N/per);
-    return {id:o.id, x:201-(inRow-1)*GX/2+col*GX, y:330-(rows-1)*GY/2+row*GY, s:S, r:(RND()-.5)*16}; });
+    const b=box(); return {id:o.id, x:b.w/2-(inRow-1)*GX/2+col*GX, y:b.h*330/763-(rows-1)*GY/2+row*GY, s:S, r:(RND()-.5)*16}; });
   $('stk').innerHTML=''; STK.forEach(o=>{ const el=document.createElement('div'); el.className='st'; el.innerHTML=stickerSVG(o.id); o.el=el; $('stk').appendChild(el); place(o); });
 }
 document.addEventListener('animationend',e=>{ if(e.target.classList&&e.target.classList.contains('pop')) e.target.classList.remove('pop'); });
@@ -355,11 +380,11 @@ function pickColor(ctx,x,y,w,h){ try{ const d=ctx.getImageData(Math.round(x),Mat
   for(let i=0;i<d.length;i+=16){ L+=(0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2])/255; n++; } return (n&&L/n>0.55)?CFG.INK:CFG.TXT_YELLOW; }catch(e){ return CFG.TXT_YELLOW; } }
 let lastBlob=null, lastURL=null;
 async function shoot(){
-  const W=402*3, H=763*3; const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  const B=box(), W=Math.round(B.w*3), H=Math.round(B.h*3); const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
   x.fillStyle='#e9e9e9'; x.fillRect(0,0,W,H);
   const v=$('vid'), p=$('pick');
   if(!p.hidden&&p.naturalWidth) cover(x,p,p.naturalWidth,p.naturalHeight,W,H); else if(v.videoWidth) cover(x,v,v.videoWidth,v.videoHeight,W,H);
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 402 763">`+(STK||[]).map(o=>`<g transform="rotate(${(o.r||0).toFixed(2)} ${o.x.toFixed(1)} ${o.y.toFixed(1)})">`+stickerSVG(o.id).replace('<svg ',`<svg x="${(o.x-o.s/2).toFixed(1)}" y="${(o.y-o.s/2).toFixed(1)}" width="${o.s.toFixed(1)}" height="${o.s.toFixed(1)}" `)+'</g>').join('')+'</svg>';
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${B.w} ${B.h}">`+(STK||[]).map(o=>`<g transform="rotate(${(o.r||0).toFixed(2)} ${o.x.toFixed(1)} ${o.y.toFixed(1)})">`+stickerSVG(o.id).replace('<svg ',`<svg x="${(o.x-o.s/2).toFixed(1)}" y="${(o.y-o.s/2).toFixed(1)}" width="${o.s.toFixed(1)}" height="${o.s.toFixed(1)}" `)+'</g>').join('')+'</svg>';
   try{ x.drawImage(await svgImg(svg,W,H),0,0,W,H); }catch(e){ console.warn(e); }
   const f=$('flash'); f.style.transition='none'; f.style.opacity=.85; requestAnimationFrame(()=>{ f.style.transition='opacity .5s'; f.style.opacity=0; });
   // [폰 5] 틀 (370×701): 틀 색 + 사진(24,22 · 322×614 · 모서리 16) + 사진 위 문구 2개 + 아래 nooc 로고
@@ -371,7 +396,12 @@ async function shoot(){
   fx.drawImage(c,gx+(gw-W*s2)/2,gy+(gh-H*s2)/2,W*s2,H*s2); fx.restore();
   try{ const lg=await svgImg(FRAME_LOGO.replace(/#FCF1C2/gi,LGC),Math.round(82.18*F),Math.round(21.67*F)); fx.drawImage(lg,144*F,655*F,82.18*F,21.67*F); }catch(e){ console.warn(e); }
   // 사진 위: 'how about... nooc?' (Group 2085666800) · 아래 문단 (_레이어_1) — 각자 그 자리 밝기에 맞춰 색을 따로 고름
-  for(const [src,X,Y,w,h] of [[IMG.ov_text,102,311,180.7,66.6],[IMG.para_text,50,560,270,43]]){
+  // 스티커가 가운데 'how about... nooc?'(Group 2085666800) 자리를 가리면 [폰 6]처럼 위로 (틀 기준 y 311 → 67)
+  const ox0=gx+(gw-W*s2)/2, oy0=gy+(gh-H*s2)/2;
+  const hits=(X,Y,w,h)=>(STK||[]).some(o=>{ const cx=(ox0+o.x*3*s2)/F, cy=(oy0+o.y*3*s2)/F, r=o.s*3*s2/F*.45;
+    const nx=Math.max(X,Math.min(X+w,cx)), ny=Math.max(Y,Math.min(Y+h,cy)); return Math.hypot(nx-cx,ny-cy)<r; });
+  const OVY=hits(102,311,180.7,66.6)?67:311;
+  for(const [src,X,Y,w,h] of [[IMG.ov_text,102,OVY,180.7,66.6],[IMG.para_text,50,560,270,43]]){
     try{ const col=pickColor(fx,X*F-8,Y*F-8,w*F+16,h*F+16); fx.drawImage(await tinted(src,col,w*F,h*F),X*F,Y*F,w*F,h*F); }catch(e){ console.warn(e); } }
   lastBlob=await new Promise(r=>fc.toBlob(r,'image/jpeg',.93)); if(lastURL) URL.revokeObjectURL(lastURL); lastURL=URL.createObjectURL(lastBlob);
   $('rimg').src=lastURL; $('rbg').src=lastURL;
