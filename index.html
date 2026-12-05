@@ -425,13 +425,9 @@ async function shoot(){
   // 가려진 비율: 문구 칸을 촘촘히 찍어 스티커(원으로 근사)에 덮인 점의 비율
   const SC=(STK||[]).map(o=>[(ox0+o.x*3*s2)/F,(oy0+o.y*3*s2)/F,o.s*3*s2/F*.48]);
   const cov=(X,Y,w,h)=>{ let n=0,t=0; for(let i=0;i<=30;i++) for(let j=0;j<=12;j++){ const px=X+w*i/30, py=Y+h*j/12; t++; if(SC.some(([cx,cy,r])=>Math.hypot(px-cx,py-cy)<r)) n++; } return n/t; };
-  // 'how about nooc'이 스티커에 조금이라도 가려지면, 사진 안에서 가장 덜 가려지는 자리로 옮김 (2026-12-05)
-  // 후보: 피그마 폰5 가운데(296) · 폰6 위(60) 우선, 그다음 사진 안 모든 자리(아래 문단 위까지, 좌우 16px 여백). 가려진 정도가 같으면 가운데에 가까운 쪽
   const OVW=217, OVH=90, CX=77+XS, CEN=283, TOP=47, YMAX=539-OVH-8;
-  let OVX=CX, OVY=CEN, best=cov(CX,CEN,OVW,OVH);
-  if(best>0){ const cands=[[CX,TOP]]; for(let y=TOP;y<=YMAX;y+=6) for(let xx=24;xx<=RFW-24-OVW;xx+=6) cands.push([xx,y]);
-    for(const [cx,cy] of cands){ const v=cov(cx,cy,OVW,OVH), d=Math.hypot(cx-CX,cy-CEN);
-      if(v<best-.005||(Math.abs(v-best)<=.005&&d<Math.hypot(OVX-CX,OVY-CEN))){ best=v; OVX=cx; OVY=cy; } if(best===0&&cy===TOP&&cx===CX) break; } }
+  // 2026-12-06 사용자: 자리는 폰5 가운데 / 폰6 위 두 곳만. 둘 중 덜 가려지는 쪽 (같으면 가운데)
+  const OVX=CX, OVY=cov(CX,TOP,OVW,OVH)<cov(CX,CEN,OVW,OVH)?TOP:CEN;
   for(const [src,X,Y,w,h] of [[IMG.ov_text,OVX,OVY,OVW,OVH],[IMG.para_text,25+XS,539,320,51]]){
     try{ const col=pickColor(fx,X*F-8,Y*F-8,w*F+16,h*F+16); fx.drawImage(await tinted(src,col,w*F,h*F),X*F,Y*F,w*F,h*F); }catch(e){ console.warn(e); } }
   lastBlob=await new Promise(r=>fc.toBlob(r,'image/jpeg',.93)); if(lastURL) URL.revokeObjectURL(lastURL); lastURL=URL.createObjectURL(lastBlob);
