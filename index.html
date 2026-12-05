@@ -75,7 +75,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;color:
 #s-res{background:var(--ink)}
 #rbg{position:absolute;inset:-20px;width:442px;height:914px;object-fit:cover;filter:blur(16px)}
 #rgrad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,16,11,0) 0%,#2b100b 84%,#982124 87%,#fcf1c2 92%)}
-#rimg{position:absolute;left:16px;top:78px;width:370px;height:679px;display:block}
+#rimg{position:absolute;left:16px;top:86px;width:370px;height:688px;display:block}
 #rbtns{position:absolute;left:15px;top:793px;width:371px;display:flex;gap:10px}
 #rbtns .btn{flex:1;height:53px;border-radius:4px;font-weight:500}
 #rbtns .btn.light{box-shadow:0 0 2px rgba(43,16,11,.25)}
@@ -97,7 +97,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;color:
 #nocam{font-size:calc(13px*var(--fb,1))}
 #nocam .btn{font-size:calc(16px*var(--fb,1))}
 #rbg{width:calc(100% + 40px);height:calc(100% + 40px)}
-#rimg{left:calc(16px + var(--dx,0px));top:calc(78px + var(--dy,0px))}
+#rimg{left:calc(16px + var(--dx,0px));top:calc(86px + var(--dy,0px))}
 #rbtns{left:15px;right:16px;width:auto;top:calc(793px + var(--db,0px))}
 #rbtns .btn{height:calc(53px*var(--fb,1));font-size:calc(16px*var(--fb,1))}
 </style>
@@ -206,7 +206,7 @@ function fit(){ const w=innerWidth, h=innerHeight, k=Math.min(w/402, h/874), W=w
   // 화면이 작을수록(줄어드는 배율 k가 작을수록) 글자를 덜 줄임: 1배 ~ 1.25배
   // 글자 배율: 화면이 옆으로 넓어지면(W>402) 그 폭만큼 글자도 키워 타이포 무게 유지 · 작은 화면은 기존처럼 최대 1.25배 · 전체 최대 1.5배
   s.setProperty('--fb',Math.min(1.5,Math.max(1,Math.min(1.25,Math.pow(1/k,.5)),W/402))); VW=W; VH=H; if(typeof layR==='function') layR(); }
-let VW=402, VH=874, RFW=370, RFH=679;
+let VW=402, VH=874, RFW=370, RFH=688;
 fit(); addEventListener('resize',fit);
 function go(id){ document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id)); }
 
@@ -409,15 +409,16 @@ async function shoot(){
   // [폰 5] 틀 (기본 370×701): 틀 색 + 사진(24,22 · 322×614 · 모서리 16) + 사진 위 문구 2개 + 아래 nooc 로고
   // 반응형: 사진 칸을 카메라 화면과 같은 비율로 → 좌우가 잘리지 않음. 넓은 화면이면 틀이 옆으로, 좁으면 위아래로 늘어남
   // 피그마 폰5·6(2026-12-04): 사진이 틀 폭 가득(0,22 · 370×614, 모서리 없음). 위아래는 잘릴 수 있어도 좌우는 안 잘리게, 넓은 화면이면 틀이 옆으로 늘어남
-  const AR=B.w/B.h; let PW=370, PH=614; if(AR>=370/614) PW=Math.round(614*AR);
-  const XS=(PW-370)/2, YS=0; RFW=PW; RFH=679;   // 피그마 폰5 (2026-12-06): 틀 370×679, 사진이 맨 위
+  // 피그마 폰6 틀 (2026-12-06 사용자 지정): 틀 370×688 (화면 16,86), 사진 (8,9) 354×614, 좌우 8px 테두리, 로고 82×22 (144,642)
+  const AR=B.w/B.h; let PW=354, PH=614; if(AR>=354/614) PW=Math.round(614*AR);
+  const XS=(PW-354)/2, YS=0; RFW=PW+16; RFH=688;
   const F=3, FW=RFW*F, FH=RFH*F, fc=document.createElement('canvas'); fc.width=FW; fc.height=FH; const fx=fc.getContext('2d');
   const FRC=MODE==='cacao'?CFG.INK:CFG.YELLOW, LGC=MODE==='cacao'?CFG.YELLOW:CFG.INK;   // Yellow: 노란 틀+갈색 로고 / Cacao: 갈색 틀+노란 로고
   fx.fillStyle=FRC; fx.fillRect(0,0,FW,FH);
-  const gx=0, gy=0, gw=PW*F, gh=PH*F, s2=Math.max(gw/W,gh/H), r=0;
+  const gx=8*F, gy=9*F, gw=PW*F, gh=PH*F, s2=Math.max(gw/W,gh/H), r=0;
   fx.save(); fx.beginPath(); fx.rect(gx,gy,gw,gh); fx.clip();
   fx.drawImage(c,gx+(gw-W*s2)/2,gy+(gh-H*s2)/2,W*s2,H*s2); fx.restore();
-  try{ const lg=await svgImg(FRAME_LOGO.replace(/#FCF1C2/gi,LGC),Math.round(52*F),Math.round(13.7*F)); fx.drawImage(lg,(159+XS)*F,(640+YS)*F,52*F,13.7*F); }catch(e){ console.warn(e); }
+  try{ const lg=await svgImg(FRAME_LOGO.replace(/#FCF1C2/gi,LGC),Math.round(82.2*F),Math.round(21.7*F)); fx.drawImage(lg,(144+XS)*F,(642+YS)*F,82.2*F,21.7*F); }catch(e){ console.warn(e); }
   // 사진 위: 'how about... nooc?' (Group 2085666800) · 아래 문단 (_레이어_1) — 각자 그 자리 밝기에 맞춰 색을 따로 고름
   // 스티커가 가운데 'how about... nooc?'(Group 2085666800) 자리를 가리면 [폰 6]처럼 위로 (틀 기준 y 311 → 67)
   const ox0=gx+(gw-W*s2)/2, oy0=gy+(gh-H*s2)/2;
@@ -426,19 +427,19 @@ async function shoot(){
   const cov=(X,Y,w,h)=>{ let n=0,t=0; for(let i=0;i<=30;i++) for(let j=0;j<=12;j++){ const px=X+w*i/30, py=Y+h*j/12; t++; if(SC.some(([cx,cy,r])=>Math.hypot(px-cx,py-cy)<r)) n++; } return n/t; };
   // 'how about nooc'이 스티커에 조금이라도 가려지면, 사진 안에서 가장 덜 가려지는 자리로 옮김 (2026-12-05)
   // 후보: 피그마 폰5 가운데(296) · 폰6 위(60) 우선, 그다음 사진 안 모든 자리(아래 문단 위까지, 좌우 16px 여백). 가려진 정도가 같으면 가운데에 가까운 쪽
-  const OVW=217, OVH=90, CX=77+XS, CEN=274, TOP=38, YMAX=530-OVH-8;
+  const OVW=217, OVH=90, CX=77+XS, CEN=283, TOP=47, YMAX=539-OVH-8;
   let OVX=CX, OVY=CEN, best=cov(CX,CEN,OVW,OVH);
-  if(best>0){ const cands=[[CX,TOP]]; for(let y=TOP;y<=YMAX;y+=6) for(let xx=16;xx<=PW-16-OVW;xx+=6) cands.push([xx,y]);
+  if(best>0){ const cands=[[CX,TOP]]; for(let y=TOP;y<=YMAX;y+=6) for(let xx=24;xx<=RFW-24-OVW;xx+=6) cands.push([xx,y]);
     for(const [cx,cy] of cands){ const v=cov(cx,cy,OVW,OVH), d=Math.hypot(cx-CX,cy-CEN);
       if(v<best-.005||(Math.abs(v-best)<=.005&&d<Math.hypot(OVX-CX,OVY-CEN))){ best=v; OVX=cx; OVY=cy; } if(best===0&&cy===TOP&&cx===CX) break; } }
-  for(const [src,X,Y,w,h] of [[IMG.ov_text,OVX,OVY,OVW,OVH],[IMG.para_text,25+XS,530,320,51]]){
+  for(const [src,X,Y,w,h] of [[IMG.ov_text,OVX,OVY,OVW,OVH],[IMG.para_text,25+XS,539,320,51]]){
     try{ const col=pickColor(fx,X*F-8,Y*F-8,w*F+16,h*F+16); fx.drawImage(await tinted(src,col,w*F,h*F),X*F,Y*F,w*F,h*F); }catch(e){ console.warn(e); } }
   lastBlob=await new Promise(r=>fc.toBlob(r,'image/jpeg',.93)); if(lastURL) URL.revokeObjectURL(lastURL); lastURL=URL.createObjectURL(lastBlob);
   $('rimg').src=lastURL; $('rbg').src=lastURL; layR();
   setTimeout(()=>{ go('s-res'); stopCam(); },250);
 }
 // [폰 5] 결과 사진: 버튼 위 남는 칸 안에 같은 비율로 맞춤 (기본 370×701 · 위 73)
-function layR(){ const el=$('rimg'); if(!el) return; const mw=VW-32, top=78, bot=757+(VH-874), mh=bot-top, s=Math.min(mw/RFW, mh/RFH, 1.6), w=RFW*s, h=RFH*s;
+function layR(){ const el=$('rimg'); if(!el) return; const mw=VW-32, top=86, bot=774+(VH-874), mh=bot-top, s=Math.min(mw/RFW, mh/RFH, 1.6), w=RFW*s, h=RFH*s;
   el.style.width=w+'px'; el.style.height=h+'px'; el.style.left=(VW-w)/2+'px'; el.style.top=(top+(mh-h)/2)+'px'; }
 $('shutter').addEventListener('click',shoot);
 $('b-again').addEventListener('click',()=>{ go('s-cam'); if($('pick').hidden) startCam(); });
